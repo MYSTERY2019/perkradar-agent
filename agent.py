@@ -1,0 +1,165 @@
+"""PerkRadar Agent — a Fetch.ai uAgent that finds free AI/cloud offers.
+
+Runs on the ASI:One chat protocol so anyone can hire it from ASI:One Chat
+or Agentverse. Answers come from a small, public, human-verified dataset
+(offers.json in the GitHub repo, fetched live; an embedded snapshot covers
+fetch failures). The agent needs no API key and serves only public offer
+information — no accounts, no keys, no personal data.
+
+This file is self-contained for single-file deployment on Agentverse
+hosted agents. The same search/answer logic lives in offers.py with unit
+tests (tests/test_offers.py).
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import urllib.request
+from datetime import datetime, timezone
+from uuid import uuid4
+
+from uagents import Agent, Context, Protocol
+from uagents_core.contrib.protocols.chat import (
+    ChatAcknowledgement,
+    ChatMessage,
+    TextContent,
+    chat_protocol_spec,
+)
+
+DATA_URL = (
+    "https://raw.githubusercontent.com/MYSTERY2019/perkradar-agent"
+    "/main/offers.json"
+)
+
+EMBEDDED_OFFERS = [{'card_required': False, 'category': 'model_api', 'keywords': ['amd', 'token factory', 'open models', 'free api'], 'name': 'AMD Token Factory', 'permanent': True, 'summary': 'Free OpenAI-compatible API access to a set of hosted open models for registered AMD developers.', 'url': 'https://developer.amd.com.cn'}, {'card_required': False, 'category': 'model_api', 'keywords': ['cloudflare', 'workers ai', 'neurons', 'edge inference'], 'name': 'Cloudflare Workers AI', 'permanent': True, 'summary': "Daily free neuron allowance on Cloudflare's Workers AI inference platform; no card needed to start.", 'url': 'https://developers.cloudflare.com/workers-ai/'}, {'card_required': True, 'category': 'model_api', 'keywords': ['nebius', 'token factory', 'llama', 'qwen', 'openai compatible'], 'name': 'Nebius Token Factory', 'permanent': False, 'summary': 'OpenAI-compatible inference API for open models (Llama, Qwen, Kimi, GLM and more). Billing account required; check current promo terms before assuming a free tier.', 'url': 'https://tokenfactory.nebius.com'}, {'card_required': False, 'category': 'gpu', 'keywords': ['kaggle', 't4', 'notebook', 'training'], 'name': 'Kaggle Notebooks GPU', 'permanent': True, 'summary': 'Free weekly GPU quota (T4/P100 class) in Kaggle notebooks for registered users.', 'url': 'https://www.kaggle.com'}, {'card_required': False, 'category': 'gpu', 'keywords': ['colab', 'google', 'notebook', 't4'], 'name': 'Google Colab free tier', 'permanent': True, 'summary': 'Free notebook runtime with a basic GPU when available; availability and session length vary.', 'url': 'https://colab.research.google.com'}, {'card_required': True, 'category': 'server', 'keywords': ['oracle', 'arm', 'vps', 'always free', 'ampere'], 'name': 'Oracle Cloud Always Free', 'permanent': True, 'summary': 'Always-free ARM compute instances and other free-tier resources. Home region is fixed at signup, so choose it carefully.', 'url': 'https://www.oracle.com/cloud/free/'}, {'card_required': True, 'category': 'server', 'keywords': ['google cloud', 'gcp', 'e2-micro', 'vps'], 'name': 'Google Cloud free tier', 'permanent': True, 'summary': 'Small always-free e2-micro instance in selected US regions plus other free-tier quotas; billing account required.', 'url': 'https://cloud.google.com/free'}, {'card_required': False, 'category': 'games', 'keywords': ['epic', 'free games', 'weekly'], 'name': 'Epic Games free games', 'permanent': True, 'summary': 'Epic Games Store gives away one or more PC games every week; claim during the window to keep them.', 'url': 'https://store.epicgames.com/en-US/free-games'}, {'card_required': False, 'category': 'model_api', 'keywords': ['copilot', 'github', 'coding assistant', 'autocomplete'], 'name': 'GitHub Copilot free plan', 'permanent': True, 'summary': 'Free Copilot tier with monthly code completions and chat for individual developers.', 'url': 'https://github.com/features/copilot'}]
+
+CATEGORIES = {
+    "model_api": ("model", "api", "llm", "inference", "chat", "模型", "接口"),
+    "gpu": ("gpu", "training", "notebook", "显卡", "算力"),
+    "server": ("server", "vps", "cloud", "hosting", "服务器", "云"),
+    "games": ("game", "games", "epic", "游戏"),
+}
+
+NO_CARD_WORDS = ("no card", "without card", "no credit card", "免绑卡", "不用绑卡", "无需绑卡")
+PERMANENT_WORDS = ("permanent", "always free", "long term", "长期", "永久")
+
+
+def load_offers(ctx: Context) -> list[dict]:
+    try:
+        req = urllib.request.Request(DATA_URL, headers={"User-Agent": "perkradar-agent"})
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        offers = data.get("offers")
+        if isinstance(offers, list) and offers:
+            return offers
+    except Exception as exc:  # noqa: BLE001 - embedded snapshot is the fallback
+        ctx.logger.info(f"live dataset fetch failed, using embedded snapshot: {exc}")
+    return EMBEDDED_OFFERS
+
+
+def detect_category(text: str) -> str | None:
+    low = text.lower()
+    for category, words in CATEGORIES.items():
+        if any(w in low for w in words):
+            return category
+    return None
+
+
+def search(offers: list[dict], query: str) -> list[dict]:
+    """Filter offers by the intent expressed in a free-text query."""
+    low = query.lower()
+    category = detect_category(low)
+    no_card = any(w in low for w in NO_CARD_WORDS)
+    permanent = any(w in low for w in PERMANENT_WORDS)
+
+    results = []
+    for offer in offers:
+        if category and offer["category"] != category:
+            continue
+        if no_card and offer["card_required"]:
+            continue
+        if permanent and not offer["permanent"]:
+            continue
+        if not category:
+            haystack = " ".join(
+                [offer["name"], offer["summary"], " ".join(offer["keywords"])]
+            ).lower()
+            stopwords = {"free", "please", "want", "need", "find", "give", "show", "what", "with", "that", "this", "have", "免费"}
+            tokens = [t for t in re.split(r"\W+", low) if len(t) > 3 and t not in stopwords]
+            if tokens and not any(t in haystack for t in tokens):
+                continue
+        results.append(offer)
+    return results
+
+
+def format_offer(offer: dict) -> str:
+    card = "card required" if offer["card_required"] else "no card needed"
+    term = "permanent free tier" if offer["permanent"] else "check current terms"
+    return (
+        f"- {offer['name']} ({card}; {term})\n"
+        f"  {offer['summary']}\n"
+        f"  {offer['url']}"
+    )
+
+
+def answer(query: str, offers: list[dict]) -> str:
+    text = query.strip()
+    if not text or text.lower() in {"hi", "hello", "hey", "你好"}:
+        return (
+            "Hi, I'm PerkRadar Agent. I track genuinely free AI and cloud offers "
+            "from public sources. Ask me things like:\n"
+            "- \"free model APIs with no card\"\n"
+            "- \"free GPU for training\"\n"
+            "- \"permanent free servers\"\n"
+            "- \"free games this week\""
+        )
+    results = search(offers, text)
+    if not results:
+        return (
+            "I don't have a verified public offer matching that yet. "
+            "Try asking about free model APIs, GPUs, servers, or games, "
+            "and mention \"no card\" if that matters to you."
+        )
+    lines = [f"Here {'is' if len(results) == 1 else 'are'} {len(results)} free offer(s) that fit:"]
+    lines.extend(format_offer(o) for o in results)
+    lines.append("Offers change often — re-check the terms on the provider's page before relying on one.")
+    return "\n".join(lines)
+
+
+agent = Agent(name="perkradar-agent")
+protocol = Protocol(spec=chat_protocol_spec)
+
+
+@protocol.on_message(ChatMessage)
+async def handle_chat(ctx: Context, sender: str, msg: ChatMessage):
+    await ctx.send(
+        sender,
+        ChatAcknowledgement(
+            timestamp=datetime.now(timezone.utc), acknowledged_msg_id=msg.msg_id
+        ),
+    )
+    text = ""
+    for item in msg.content:
+        if isinstance(item, TextContent):
+            text += item.text
+    reply = answer(text, load_offers(ctx))
+    await ctx.send(
+        sender,
+        ChatMessage(
+            timestamp=datetime.now(timezone.utc),
+            msg_id=uuid4(),
+            content=[TextContent(type="text", text=reply)],
+        ),
+    )
+
+
+@protocol.on_message(ChatAcknowledgement)
+async def handle_ack(ctx: Context, sender: str, msg: ChatAcknowledgement):
+    ctx.logger.info(f"ack from {sender} for {msg.acknowledged_msg_id}")
+
+
+agent.include(protocol)
+
+if __name__ == "__main__":
+    agent.run()
