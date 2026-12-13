@@ -95,9 +95,13 @@ def search(offers: list[dict], query: str) -> list[dict]:
     return results
 
 
-def format_offer(offer: dict) -> str:
-    card = "card required" if offer["card_required"] else "no card needed"
-    term = "permanent free tier" if offer["permanent"] else "check current terms"
+def format_offer(offer: dict, chinese: bool = False) -> str:
+    if chinese:
+        card = "需绑卡" if offer["card_required"] else "免绑卡"
+        term = "永久免费档" if offer["permanent"] else "条款以官网为准"
+    else:
+        card = "card required" if offer["card_required"] else "no card needed"
+        term = "permanent free tier" if offer["permanent"] else "check current terms"
     return (
         f"- {offer['name']} ({card}; {term})\n"
         f"  {offer['summary']}\n"
@@ -109,6 +113,14 @@ def answer(query: str, offers: list[dict]) -> str:
     text = query.strip()
     chinese = any("\u4e00" <= ch <= "\u9fff" for ch in text)
     if not text or text.lower() in {"hi", "hello", "hey", "你好"}:
+        if chinese:
+            return (
+                "你好，我是 PerkRadar Agent，追踪公开来源里真正免费的 AI 与云服务。可以这样问我：\n"
+                "- 「不用绑卡的免费模型接口」\n"
+                "- 「免费 GPU」\n"
+                "- 「永久免费服务器」\n"
+                "- 「本周免费游戏」"
+            )
         return (
             "Hi, I'm PerkRadar Agent. I track genuinely free AI and cloud offers "
             "from public sources. Ask me things like:\n"
@@ -126,6 +138,13 @@ def answer(query: str, offers: list[dict]) -> str:
         if category and no_card:
             card_options = [o for o in offers if o["category"] == category]
             if card_options:
+                if chinese:
+                    lines = [
+                        "这个类别暂时没有已核实的免绑卡 offer。下面这些是免费的，但注册时需要绑卡："
+                    ]
+                    lines.extend(format_offer(o, chinese=True) for o in card_options)
+                    lines.append("优惠经常变动，领取前请到服务商页面复核条款。")
+                    return "\n".join(lines)
                 lines = [
                     "There is no verified no-card offer in that category right now. "
                     "These free options exist but need a card at signup:"
@@ -143,6 +162,11 @@ def answer(query: str, offers: list[dict]) -> str:
             "Try asking about free model APIs, GPUs, servers, or games, "
             "and mention \"no card\" if that matters to you."
         )
+    if chinese:
+        lines = [f"找到 {len(results)} 个符合条件的免费 offer："]
+        lines.extend(format_offer(o, chinese=True) for o in results)
+        lines.append("优惠经常变动，领取前请到服务商页面复核条款。")
+        return "\n".join(lines)
     lines = [f"Here {'is' if len(results) == 1 else 'are'} {len(results)} free offer(s) that fit:"]
     lines.extend(format_offer(o) for o in results)
     lines.append("Offers change often — re-check the terms on the provider's page before relying on one.")

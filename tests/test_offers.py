@@ -50,8 +50,15 @@ def test_answer_includes_source_urls():
 
 def test_no_card_servers_explain_card_options():
     text = answer("免费的服务器，不用绑卡", OFFERS)
-    assert "no verified no-card offer" in text
+    assert "没有已核实的免绑卡" in text
     assert "Oracle Cloud Always Free" in text  # shown as card-required option
+
+
+def test_chinese_reply_scaffolding_is_chinese():
+    text = answer("免费的模型接口，不用绑卡", OFFERS)
+    assert "找到" in text
+    assert "免绑卡" in text
+    assert "Here" not in text
 
 
 def test_chinese_fallback_is_chinese():
