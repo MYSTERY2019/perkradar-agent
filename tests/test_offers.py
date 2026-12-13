@@ -48,6 +48,17 @@ def test_answer_includes_source_urls():
     assert "https://" in text
 
 
+def test_no_card_servers_explain_card_options():
+    text = answer("免费的服务器，不用绑卡", OFFERS)
+    assert "no verified no-card offer" in text
+    assert "Oracle Cloud Always Free" in text  # shown as card-required option
+
+
+def test_chinese_fallback_is_chinese():
+    text = answer("免费的量子计算机", OFFERS)
+    assert "没有匹配" in text
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):

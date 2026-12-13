@@ -34,16 +34,6 @@ DATA_URL = (
 
 EMBEDDED_OFFERS = [{'card_required': False, 'category': 'model_api', 'keywords': ['amd', 'token factory', 'open models', 'free api'], 'name': 'AMD Token Factory', 'permanent': True, 'summary': 'Free OpenAI-compatible API access to a set of hosted open models for registered AMD developers.', 'url': 'https://developer.amd.com.cn'}, {'card_required': False, 'category': 'model_api', 'keywords': ['cloudflare', 'workers ai', 'neurons', 'edge inference'], 'name': 'Cloudflare Workers AI', 'permanent': True, 'summary': "Daily free neuron allowance on Cloudflare's Workers AI inference platform; no card needed to start.", 'url': 'https://developers.cloudflare.com/workers-ai/'}, {'card_required': True, 'category': 'model_api', 'keywords': ['nebius', 'token factory', 'llama', 'qwen', 'openai compatible'], 'name': 'Nebius Token Factory', 'permanent': False, 'summary': 'OpenAI-compatible inference API for open models (Llama, Qwen, Kimi, GLM and more). Billing account required; check current promo terms before assuming a free tier.', 'url': 'https://tokenfactory.nebius.com'}, {'card_required': False, 'category': 'gpu', 'keywords': ['kaggle', 't4', 'notebook', 'training'], 'name': 'Kaggle Notebooks GPU', 'permanent': True, 'summary': 'Free weekly GPU quota (T4/P100 class) in Kaggle notebooks for registered users.', 'url': 'https://www.kaggle.com'}, {'card_required': False, 'category': 'gpu', 'keywords': ['colab', 'google', 'notebook', 't4'], 'name': 'Google Colab free tier', 'permanent': True, 'summary': 'Free notebook runtime with a basic GPU when available; availability and session length vary.', 'url': 'https://colab.research.google.com'}, {'card_required': True, 'category': 'server', 'keywords': ['oracle', 'arm', 'vps', 'always free', 'ampere'], 'name': 'Oracle Cloud Always Free', 'permanent': True, 'summary': 'Always-free ARM compute instances and other free-tier resources. Home region is fixed at signup, so choose it carefully.', 'url': 'https://www.oracle.com/cloud/free/'}, {'card_required': True, 'category': 'server', 'keywords': ['google cloud', 'gcp', 'e2-micro', 'vps'], 'name': 'Google Cloud free tier', 'permanent': True, 'summary': 'Small always-free e2-micro instance in selected US regions plus other free-tier quotas; billing account required.', 'url': 'https://cloud.google.com/free'}, {'card_required': False, 'category': 'games', 'keywords': ['epic', 'free games', 'weekly'], 'name': 'Epic Games free games', 'permanent': True, 'summary': 'Epic Games Store gives away one or more PC games every week; claim during the window to keep them.', 'url': 'https://store.epicgames.com/en-US/free-games'}, {'card_required': False, 'category': 'model_api', 'keywords': ['copilot', 'github', 'coding assistant', 'autocomplete'], 'name': 'GitHub Copilot free plan', 'permanent': True, 'summary': 'Free Copilot tier with monthly code completions and chat for individual developers.', 'url': 'https://github.com/features/copilot'}]
 
-CATEGORIES = {
-    "model_api": ("model", "api", "llm", "inference", "chat", "模型", "接口"),
-    "gpu": ("gpu", "training", "notebook", "显卡", "算力"),
-    "server": ("server", "vps", "cloud", "hosting", "服务器", "云"),
-    "games": ("game", "games", "epic", "游戏"),
-}
-
-NO_CARD_WORDS = ("no card", "without card", "no credit card", "免绑卡", "不用绑卡", "无需绑卡")
-PERMANENT_WORDS = ("permanent", "always free", "long term", "长期", "永久")
-
 
 def load_offers(ctx: Context) -> list[dict]:
     try:
@@ -56,6 +46,17 @@ def load_offers(ctx: Context) -> list[dict]:
     except Exception as exc:  # noqa: BLE001 - embedded snapshot is the fallback
         ctx.logger.info(f"live dataset fetch failed, using embedded snapshot: {exc}")
     return EMBEDDED_OFFERS
+
+
+CATEGORIES = {
+    "model_api": ("model", "api", "llm", "inference", "chat", "模型", "接口"),
+    "gpu": ("gpu", "training", "notebook", "显卡", "算力"),
+    "server": ("server", "vps", "cloud", "hosting", "服务器", "云"),
+    "games": ("game", "games", "epic", "游戏"),
+}
+
+NO_CARD_WORDS = ("no card", "without card", "no credit card", "免绑卡", "不用绑卡", "无需绑卡")
+PERMANENT_WORDS = ("permanent", "always free", "long term", "长期", "永久")
 
 
 def detect_category(text: str) -> str | None:
@@ -82,6 +83,7 @@ def search(offers: list[dict], query: str) -> list[dict]:
         if permanent and not offer["permanent"]:
             continue
         if not category:
+            # No category intent: fall back to keyword matching.
             haystack = " ".join(
                 [offer["name"], offer["summary"], " ".join(offer["keywords"])]
             ).lower()
@@ -105,6 +107,7 @@ def format_offer(offer: dict) -> str:
 
 def answer(query: str, offers: list[dict]) -> str:
     text = query.strip()
+    chinese = any("\u4e00" <= ch <= "\u9fff" for ch in text)
     if not text or text.lower() in {"hi", "hello", "hey", "你好"}:
         return (
             "Hi, I'm PerkRadar Agent. I track genuinely free AI and cloud offers "
@@ -116,6 +119,25 @@ def answer(query: str, offers: list[dict]) -> str:
         )
     results = search(offers, text)
     if not results:
+        # If the "no card" filter emptied a matched category, say so and
+        # show the card-required options instead of a dead end.
+        category = detect_category(text.lower())
+        no_card = any(w in text.lower() for w in NO_CARD_WORDS)
+        if category and no_card:
+            card_options = [o for o in offers if o["category"] == category]
+            if card_options:
+                lines = [
+                    "There is no verified no-card offer in that category right now. "
+                    "These free options exist but need a card at signup:"
+                ]
+                lines.extend(format_offer(o) for o in card_options)
+                lines.append("Offers change often — re-check the terms on the provider's page before relying on one.")
+                return "\n".join(lines)
+        if chinese:
+            return (
+                "我暂时没有匹配的已核实免费 offer。可以试着问免费模型 API、GPU、"
+                "服务器或免费游戏；介意绑卡的话加上「不用绑卡」。"
+            )
         return (
             "I don't have a verified public offer matching that yet. "
             "Try asking about free model APIs, GPUs, servers, or games, "

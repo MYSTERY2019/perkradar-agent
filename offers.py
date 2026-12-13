@@ -78,6 +78,7 @@ def format_offer(offer: dict) -> str:
 def answer(query: str, offers: list[dict] | None = None) -> str:
     offers = offers if offers is not None else load_offers()
     text = query.strip()
+    chinese = any("\u4e00" <= ch <= "\u9fff" for ch in text)
     if not text or text.lower() in {"hi", "hello", "hey", "你好"}:
         return (
             "Hi, I'm PerkRadar Agent. I track genuinely free AI and cloud offers "
@@ -89,6 +90,25 @@ def answer(query: str, offers: list[dict] | None = None) -> str:
         )
     results = search(offers, text)
     if not results:
+        # If the "no card" filter emptied a matched category, say so and
+        # show the card-required options instead of a dead end.
+        category = detect_category(text.lower())
+        no_card = any(w in text.lower() for w in NO_CARD_WORDS)
+        if category and no_card:
+            card_options = [o for o in offers if o["category"] == category]
+            if card_options:
+                lines = [
+                    "There is no verified no-card offer in that category right now. "
+                    "These free options exist but need a card at signup:"
+                ]
+                lines.extend(format_offer(o) for o in card_options)
+                lines.append("Offers change often — re-check the terms on the provider's page before relying on one.")
+                return "\n".join(lines)
+        if chinese:
+            return (
+                "我暂时没有匹配的已核实免费 offer。可以试着问免费模型 API、GPU、"
+                "服务器或免费游戏；介意绑卡的话加上「不用绑卡」。"
+            )
         return (
             "I don't have a verified public offer matching that yet. "
             "Try asking about free model APIs, GPUs, servers, or games, "
