@@ -66,6 +66,38 @@ def test_chinese_fallback_is_chinese():
     assert "没有匹配" in text
 
 
+def test_every_offer_has_limits_expiry_and_last_checked():
+    for offer in OFFERS:
+        assert offer.get("limits"), offer["name"]
+        assert offer.get("expires"), offer["name"]
+        assert offer.get("last_checked"), offer["name"]
+
+
+def test_answers_show_limits_expiry_and_last_checked():
+    text = answer("free model APIs with no card", OFFERS)
+    assert "Limits:" in text
+    assert "Expiry:" in text
+    assert "Last checked:" in text
+
+
+def test_answers_include_example_prompts():
+    assert "Try asking:" in answer("free GPU for training", OFFERS)
+    assert "可以这样问" in answer("免费的模型接口，不用绑卡", OFFERS)
+
+
+def test_help_query_returns_examples():
+    text = answer("what can you do? give me examples", OFFERS)
+    assert "PerkRadar Agent" in text
+    assert "free GPU for training" in text
+
+
+def test_amd_link_is_global_not_china_region():
+    amd = next(o for o in OFFERS if o["name"] == "AMD Token Factory")
+    assert ".com.cn" not in amd["url"]
+    assert "zh-cn" not in amd["url"]
+    assert "region" in amd["summary"].lower()
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):

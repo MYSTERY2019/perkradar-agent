@@ -65,16 +65,37 @@ def search(offers: list[dict], query: str) -> list[dict]:
     return results
 
 
+EXAMPLES_EN = (
+    "Try asking: \"free GPU for training\" · \"model APIs with no card\" · "
+    "\"permanent free servers\" · \"free games this week\""
+)
+EXAMPLES_ZH = "可以这样问：「免费 GPU」·「不用绑卡的免费模型接口」·「永久免费服务器」·「本周免费游戏」"
+
+HELP_WORDS = ("help", "example", "what can you do", "示例", "你能做什么", "怎么问")
+
+
 def format_offer(offer: dict, chinese: bool = False) -> str:
     if chinese:
         card = "需绑卡" if offer["card_required"] else "免绑卡"
         term = "永久免费档" if offer["permanent"] else "条款以官网为准"
+        limits_line = f"  额度：{offer.get('limits', '以官网为准')}"
+        expiry_line = (
+            f"  到期：{offer.get('expires', '以官网为准')} · "
+            f"核实于 {offer.get('last_checked', '未知')}"
+        )
     else:
         card = "card required" if offer["card_required"] else "no card needed"
         term = "permanent free tier" if offer["permanent"] else "check current terms"
+        limits_line = f"  Limits: {offer.get('limits', 'see provider page')}"
+        expiry_line = (
+            f"  Expiry: {offer.get('expires', 'see provider page')} · "
+            f"Last checked: {offer.get('last_checked', 'unknown')}"
+        )
     return (
         f"- {offer['name']} ({card}; {term})\n"
         f"  {offer['summary']}\n"
+        f"{limits_line}\n"
+        f"{expiry_line}\n"
         f"  {offer['url']}"
     )
 
@@ -83,7 +104,9 @@ def answer(query: str, offers: list[dict] | None = None) -> str:
     offers = offers if offers is not None else load_offers()
     text = query.strip()
     chinese = any("\u4e00" <= ch <= "\u9fff" for ch in text)
-    if not text or text.lower() in {"hi", "hello", "hey", "你好"}:
+    if not text or text.lower() in {"hi", "hello", "hey", "你好"} or any(
+        w in text.lower() for w in HELP_WORDS
+    ):
         if chinese:
             return (
                 "你好，我是 PerkRadar Agent，追踪公开来源里真正免费的 AI 与云服务。可以这样问我：\n"
@@ -115,6 +138,7 @@ def answer(query: str, offers: list[dict] | None = None) -> str:
                     ]
                     lines.extend(format_offer(o, chinese=True) for o in card_options)
                     lines.append("优惠经常变动，领取前请到服务商页面复核条款。")
+                    lines.append(EXAMPLES_ZH)
                     return "\n".join(lines)
                 lines = [
                     "There is no verified no-card offer in that category right now. "
@@ -122,23 +146,28 @@ def answer(query: str, offers: list[dict] | None = None) -> str:
                 ]
                 lines.extend(format_offer(o) for o in card_options)
                 lines.append("Offers change often — re-check the terms on the provider's page before relying on one.")
+                lines.append(EXAMPLES_EN)
                 return "\n".join(lines)
         if chinese:
             return (
                 "我暂时没有匹配的已核实免费 offer。可以试着问免费模型 API、GPU、"
-                "服务器或免费游戏；介意绑卡的话加上「不用绑卡」。"
+                "服务器或免费游戏；介意绑卡的话加上「不用绑卡」。\n"
+                + EXAMPLES_ZH
             )
         return (
             "I don't have a verified public offer matching that yet. "
             "Try asking about free model APIs, GPUs, servers, or games, "
-            "and mention \"no card\" if that matters to you."
+            "and mention \"no card\" if that matters to you.\n"
+            + EXAMPLES_EN
         )
     if chinese:
         lines = [f"找到 {len(results)} 个符合条件的免费 offer："]
         lines.extend(format_offer(o, chinese=True) for o in results)
         lines.append("优惠经常变动，领取前请到服务商页面复核条款。")
+        lines.append(EXAMPLES_ZH)
         return "\n".join(lines)
     lines = [f"Here {'is' if len(results) == 1 else 'are'} {len(results)} free offer(s) that fit:"]
     lines.extend(format_offer(o) for o in results)
     lines.append("Offers change often — re-check the terms on the provider's page before relying on one.")
+    lines.append(EXAMPLES_EN)
     return "\n".join(lines)

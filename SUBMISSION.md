@@ -11,7 +11,7 @@
 - [x] Give 2 qualifying reviews — done 12-13 (Tongpin Synastry Agent, Deal Radar Agent)
 - [ ] Receive 2 reviews (0/2) — peer testers via platform; check 12-15 (cron merry-shipmas-feedback-check-1215)
 - [ ] 1 version linked to feedback (0/1) — after feedback arrives: ship a small change, log version
-  - Prepared 2026-12-13: Chinese reply-scaffolding localization in offers.py (headers, card/term tags, no-card explanation, greeting now follow the query language), tests updated, all 10 pass; changes staged in git, not yet committed/pushed/deployed. On feedback: commit + push + redeploy, retest Chinese query, log as the feedback-linked version. Draft "What Feedback taught you" + version notes are in workspace/goals/perkradar-agent-for-merry-shipmas/files/submission-draft.md.
+  - Prepared 2026-12-13: Chinese reply-scaffolding localization in offers.py (headers, card/term tags, no-card explanation, greeting now follow the query language), tests updated, all 10 pass; committed (048806c), pushed (GitHub b035c97) and redeployed 2026-12-13 21:49 with user approval; Chinese retest passed (chat aaab8e33). This change ships ahead of peer feedback; the feedback-linked version still needs a change tied to actual received feedback. Draft "What Feedback taught you" + version notes are in workspace/goals/perkradar-agent-for-merry-shipmas/files/submission-draft.md.
 - [ ] "What Feedback taught you" (≥40 chars, from real feedback)
 - Code repository field filled: https://github.com/MYSTERY2019/perkradar-agent
 

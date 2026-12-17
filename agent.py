@@ -32,7 +32,7 @@ DATA_URL = (
     "/main/offers.json"
 )
 
-EMBEDDED_OFFERS = [{'card_required': False, 'category': 'model_api', 'keywords': ['amd', 'token factory', 'open models', 'free api'], 'name': 'AMD Token Factory', 'permanent': True, 'summary': 'Free OpenAI-compatible API access to a set of hosted open models for registered AMD developers.', 'url': 'https://developer.amd.com.cn'}, {'card_required': False, 'category': 'model_api', 'keywords': ['cloudflare', 'workers ai', 'neurons', 'edge inference'], 'name': 'Cloudflare Workers AI', 'permanent': True, 'summary': "Daily free neuron allowance on Cloudflare's Workers AI inference platform; no card needed to start.", 'url': 'https://developers.cloudflare.com/workers-ai/'}, {'card_required': True, 'category': 'model_api', 'keywords': ['nebius', 'token factory', 'llama', 'qwen', 'openai compatible'], 'name': 'Nebius Token Factory', 'permanent': False, 'summary': 'OpenAI-compatible inference API for open models (Llama, Qwen, Kimi, GLM and more). Billing account required; check current promo terms before assuming a free tier.', 'url': 'https://tokenfactory.nebius.com'}, {'card_required': False, 'category': 'gpu', 'keywords': ['kaggle', 't4', 'notebook', 'training'], 'name': 'Kaggle Notebooks GPU', 'permanent': True, 'summary': 'Free weekly GPU quota (T4/P100 class) in Kaggle notebooks for registered users.', 'url': 'https://www.kaggle.com'}, {'card_required': False, 'category': 'gpu', 'keywords': ['colab', 'google', 'notebook', 't4'], 'name': 'Google Colab free tier', 'permanent': True, 'summary': 'Free notebook runtime with a basic GPU when available; availability and session length vary.', 'url': 'https://colab.research.google.com'}, {'card_required': True, 'category': 'server', 'keywords': ['oracle', 'arm', 'vps', 'always free', 'ampere'], 'name': 'Oracle Cloud Always Free', 'permanent': True, 'summary': 'Always-free ARM compute instances and other free-tier resources. Home region is fixed at signup, so choose it carefully.', 'url': 'https://www.oracle.com/cloud/free/'}, {'card_required': True, 'category': 'server', 'keywords': ['google cloud', 'gcp', 'e2-micro', 'vps'], 'name': 'Google Cloud free tier', 'permanent': True, 'summary': 'Small always-free e2-micro instance in selected US regions plus other free-tier quotas; billing account required.', 'url': 'https://cloud.google.com/free'}, {'card_required': False, 'category': 'games', 'keywords': ['epic', 'free games', 'weekly'], 'name': 'Epic Games free games', 'permanent': True, 'summary': 'Epic Games Store gives away one or more PC games every week; claim during the window to keep them.', 'url': 'https://store.epicgames.com/en-US/free-games'}, {'card_required': False, 'category': 'model_api', 'keywords': ['copilot', 'github', 'coding assistant', 'autocomplete'], 'name': 'GitHub Copilot free plan', 'permanent': True, 'summary': 'Free Copilot tier with monthly code completions and chat for individual developers.', 'url': 'https://github.com/features/copilot'}]
+EMBEDDED_OFFERS = [{'card_required': False, 'category': 'model_api', 'keywords': ['amd', 'token factory', 'open models', 'free api'], 'name': 'AMD Token Factory', 'permanent': True, 'summary': "Free OpenAI-compatible API access to hosted open models via AMD's Token Factory on the AMD China developer platform (developer.amd.com.cn); registration and eligibility are region-specific, so check the global AMD developer hub first.", 'url': 'https://www.amd.com/en/developer.html', 'limits': 'Free hosted open-model API for registered developers; model set and rate limits follow platform terms', 'expires': 'No published expiry; free-tier terms can change', 'last_checked': '2026-12-15'}, {'card_required': False, 'category': 'model_api', 'keywords': ['cloudflare', 'workers ai', 'neurons', 'edge inference'], 'name': 'Cloudflare Workers AI', 'permanent': True, 'summary': "Daily free neuron allowance on Cloudflare's Workers AI inference platform; no card needed to start.", 'url': 'https://developers.cloudflare.com/workers-ai/', 'limits': '10,000 neurons/day free allocation; no card needed to start', 'expires': 'No expiry date — ongoing free tier (provider can change terms)', 'last_checked': '2026-12-15'}, {'card_required': True, 'category': 'model_api', 'keywords': ['nebius', 'token factory', 'llama', 'qwen', 'openai compatible'], 'name': 'Nebius Token Factory', 'permanent': False, 'summary': 'OpenAI-compatible inference API for open models (Llama, Qwen, Kimi, GLM and more). Billing account required; check current promo terms before assuming a free tier.', 'url': 'https://tokenfactory.nebius.com', 'limits': 'Per-token billing after any promo credit; no standing free tier confirmed', 'expires': 'Promo-dependent; no published expiry — check current terms', 'last_checked': '2026-12-15'}, {'card_required': False, 'category': 'gpu', 'keywords': ['kaggle', 't4', 'notebook', 'training'], 'name': 'Kaggle Notebooks GPU', 'permanent': True, 'summary': 'Free weekly GPU quota (T4/P100 class) in Kaggle notebooks for registered users.', 'url': 'https://www.kaggle.com', 'limits': 'About 30 GPU-hours/week (T4/P100 class); session length limits apply', 'expires': 'No expiry date — ongoing free quota (provider can change terms)', 'last_checked': '2026-12-15'}, {'card_required': False, 'category': 'gpu', 'keywords': ['colab', 'google', 'notebook', 't4'], 'name': 'Google Colab free tier', 'permanent': True, 'summary': 'Free notebook runtime with a basic GPU when available; availability and session length vary.', 'url': 'https://colab.research.google.com', 'limits': 'Free GPU when available; GPU type and session length vary, no guaranteed quota', 'expires': 'No expiry date — ongoing free tier (provider can change terms)', 'last_checked': '2026-12-15'}, {'card_required': True, 'category': 'server', 'keywords': ['oracle', 'arm', 'vps', 'always free', 'ampere'], 'name': 'Oracle Cloud Always Free', 'permanent': True, 'summary': 'Always-free ARM compute instances and other free-tier resources. Home region is fixed at signup, so choose it carefully.', 'url': 'https://www.oracle.com/cloud/free/', 'limits': 'Always Free ARM up to 4 OCPU / 24 GB RAM total, home region only; card required at signup', 'expires': 'No expiry date — Always Free tier (provider can change terms)', 'last_checked': '2026-12-15'}, {'card_required': True, 'category': 'server', 'keywords': ['google cloud', 'gcp', 'e2-micro', 'vps'], 'name': 'Google Cloud free tier', 'permanent': True, 'summary': 'Small always-free e2-micro instance in selected US regions plus other free-tier quotas; billing account required.', 'url': 'https://cloud.google.com/free', 'limits': '1 e2-micro instance in selected US regions plus free-tier quotas; billing account required', 'expires': 'No expiry date for Always Free quotas; trial credit (if offered) is time-limited', 'last_checked': '2026-12-15'}, {'card_required': False, 'category': 'games', 'keywords': ['epic', 'free games', 'weekly'], 'name': 'Epic Games free games', 'permanent': True, 'summary': 'Epic Games Store gives away one or more PC games every week; claim during the window to keep them.', 'url': 'https://store.epicgames.com/en-US/free-games', 'limits': 'One or more PC games per week; claim within the weekly window to keep them permanently', 'expires': 'Each giveaway runs about a week; the weekly program is ongoing', 'last_checked': '2026-12-15'}, {'card_required': False, 'category': 'model_api', 'keywords': ['copilot', 'github', 'coding assistant', 'autocomplete'], 'name': 'GitHub Copilot free plan', 'permanent': True, 'summary': 'Free Copilot tier with monthly code completions and chat for individual developers.', 'url': 'https://github.com/features/copilot', 'limits': 'Monthly code-completion and chat allowance for individual developers', 'expires': 'No expiry date — ongoing free plan (provider can change terms)', 'last_checked': '2026-12-15'}]
 
 
 def load_offers(ctx: Context) -> list[dict]:
@@ -95,16 +95,37 @@ def search(offers: list[dict], query: str) -> list[dict]:
     return results
 
 
+EXAMPLES_EN = (
+    "Try asking: \"free GPU for training\" · \"model APIs with no card\" · "
+    "\"permanent free servers\" · \"free games this week\""
+)
+EXAMPLES_ZH = "可以这样问：「免费 GPU」·「不用绑卡的免费模型接口」·「永久免费服务器」·「本周免费游戏」"
+
+HELP_WORDS = ("help", "example", "what can you do", "示例", "你能做什么", "怎么问")
+
+
 def format_offer(offer: dict, chinese: bool = False) -> str:
     if chinese:
         card = "需绑卡" if offer["card_required"] else "免绑卡"
         term = "永久免费档" if offer["permanent"] else "条款以官网为准"
+        limits_line = f"  额度：{offer.get('limits', '以官网为准')}"
+        expiry_line = (
+            f"  到期：{offer.get('expires', '以官网为准')} · "
+            f"核实于 {offer.get('last_checked', '未知')}"
+        )
     else:
         card = "card required" if offer["card_required"] else "no card needed"
         term = "permanent free tier" if offer["permanent"] else "check current terms"
+        limits_line = f"  Limits: {offer.get('limits', 'see provider page')}"
+        expiry_line = (
+            f"  Expiry: {offer.get('expires', 'see provider page')} · "
+            f"Last checked: {offer.get('last_checked', 'unknown')}"
+        )
     return (
         f"- {offer['name']} ({card}; {term})\n"
         f"  {offer['summary']}\n"
+        f"{limits_line}\n"
+        f"{expiry_line}\n"
         f"  {offer['url']}"
     )
 
@@ -112,7 +133,9 @@ def format_offer(offer: dict, chinese: bool = False) -> str:
 def answer(query: str, offers: list[dict]) -> str:
     text = query.strip()
     chinese = any("\u4e00" <= ch <= "\u9fff" for ch in text)
-    if not text or text.lower() in {"hi", "hello", "hey", "你好"}:
+    if not text or text.lower() in {"hi", "hello", "hey", "你好"} or any(
+        w in text.lower() for w in HELP_WORDS
+    ):
         if chinese:
             return (
                 "你好，我是 PerkRadar Agent，追踪公开来源里真正免费的 AI 与云服务。可以这样问我：\n"
@@ -144,6 +167,7 @@ def answer(query: str, offers: list[dict]) -> str:
                     ]
                     lines.extend(format_offer(o, chinese=True) for o in card_options)
                     lines.append("优惠经常变动，领取前请到服务商页面复核条款。")
+                    lines.append(EXAMPLES_ZH)
                     return "\n".join(lines)
                 lines = [
                     "There is no verified no-card offer in that category right now. "
@@ -151,25 +175,30 @@ def answer(query: str, offers: list[dict]) -> str:
                 ]
                 lines.extend(format_offer(o) for o in card_options)
                 lines.append("Offers change often — re-check the terms on the provider's page before relying on one.")
+                lines.append(EXAMPLES_EN)
                 return "\n".join(lines)
         if chinese:
             return (
                 "我暂时没有匹配的已核实免费 offer。可以试着问免费模型 API、GPU、"
-                "服务器或免费游戏；介意绑卡的话加上「不用绑卡」。"
+                "服务器或免费游戏；介意绑卡的话加上「不用绑卡」。\n"
+                + EXAMPLES_ZH
             )
         return (
             "I don't have a verified public offer matching that yet. "
             "Try asking about free model APIs, GPUs, servers, or games, "
-            "and mention \"no card\" if that matters to you."
+            "and mention \"no card\" if that matters to you.\n"
+            + EXAMPLES_EN
         )
     if chinese:
         lines = [f"找到 {len(results)} 个符合条件的免费 offer："]
         lines.extend(format_offer(o, chinese=True) for o in results)
         lines.append("优惠经常变动，领取前请到服务商页面复核条款。")
+        lines.append(EXAMPLES_ZH)
         return "\n".join(lines)
     lines = [f"Here {'is' if len(results) == 1 else 'are'} {len(results)} free offer(s) that fit:"]
     lines.extend(format_offer(o) for o in results)
     lines.append("Offers change often — re-check the terms on the provider's page before relying on one.")
+    lines.append(EXAMPLES_EN)
     return "\n".join(lines)
 
 

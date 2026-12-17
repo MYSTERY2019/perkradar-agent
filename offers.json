@@ -1,1 +1,160 @@
-{"note":"Public offers only. Every entry links to the provider's own page; always re-check terms there before relying on an offer.","offers":[{"card_required":false,"category":"model_api","keywords":["amd","token factory","open models","free api"],"name":"AMD Token Factory","permanent":true,"summary":"Free OpenAI-compatible API access to a set of hosted open models for registered AMD developers.","url":"https://developer.amd.com.cn"},{"card_required":false,"category":"model_api","keywords":["cloudflare","workers ai","neurons","edge inference"],"name":"Cloudflare Workers AI","permanent":true,"summary":"Daily free neuron allowance on Cloudflare's Workers AI inference platform; no card needed to start.","url":"https://developers.cloudflare.com/workers-ai/"},{"card_required":true,"category":"model_api","keywords":["nebius","token factory","llama","qwen","openai compatible"],"name":"Nebius Token Factory","permanent":false,"summary":"OpenAI-compatible inference API for open models (Llama, Qwen, Kimi, GLM and more). Billing account required; check current promo terms before assuming a free tier.","url":"https://tokenfactory.nebius.com"},{"card_required":false,"category":"gpu","keywords":["kaggle","t4","notebook","training"],"name":"Kaggle Notebooks GPU","permanent":true,"summary":"Free weekly GPU quota (T4/P100 class) in Kaggle notebooks for registered users.","url":"https://www.kaggle.com"},{"card_required":false,"category":"gpu","keywords":["colab","google","notebook","t4"],"name":"Google Colab free tier","permanent":true,"summary":"Free notebook runtime with a basic GPU when available; availability and session length vary.","url":"https://colab.research.google.com"},{"card_required":true,"category":"server","keywords":["oracle","arm","vps","always free","ampere"],"name":"Oracle Cloud Always Free","permanent":true,"summary":"Always-free ARM compute instances and other free-tier resources. Home region is fixed at signup, so choose it carefully.","url":"https://www.oracle.com/cloud/free/"},{"card_required":true,"category":"server","keywords":["google cloud","gcp","e2-micro","vps"],"name":"Google Cloud free tier","permanent":true,"summary":"Small always-free e2-micro instance in selected US regions plus other free-tier quotas; billing account required.","url":"https://cloud.google.com/free"},{"card_required":false,"category":"games","keywords":["epic","free games","weekly"],"name":"Epic Games free games","permanent":true,"summary":"Epic Games Store gives away one or more PC games every week; claim during the window to keep them.","url":"https://store.epicgames.com/en-US/free-games"},{"card_required":false,"category":"model_api","keywords":["copilot","github","coding assistant","autocomplete"],"name":"GitHub Copilot free plan","permanent":true,"summary":"Free Copilot tier with monthly code completions and chat for individual developers.","url":"https://github.com/features/copilot"}],"updated":"2026-12-13"}
+{
+  "note": "Public offers only. Every entry links to the provider's own page; always re-check terms there before relying on an offer.",
+  "offers": [
+    {
+      "card_required": false,
+      "category": "model_api",
+      "keywords": [
+        "amd",
+        "token factory",
+        "open models",
+        "free api"
+      ],
+      "name": "AMD Token Factory",
+      "permanent": true,
+      "summary": "Free OpenAI-compatible API access to hosted open models via AMD's Token Factory on the AMD China developer platform (developer.amd.com.cn); registration and eligibility are region-specific, so check the global AMD developer hub first.",
+      "url": "https://www.amd.com/en/developer.html",
+      "limits": "Free hosted open-model API for registered developers; model set and rate limits follow platform terms",
+      "expires": "No published expiry; free-tier terms can change",
+      "last_checked": "2026-12-15"
+    },
+    {
+      "card_required": false,
+      "category": "model_api",
+      "keywords": [
+        "cloudflare",
+        "workers ai",
+        "neurons",
+        "edge inference"
+      ],
+      "name": "Cloudflare Workers AI",
+      "permanent": true,
+      "summary": "Daily free neuron allowance on Cloudflare's Workers AI inference platform; no card needed to start.",
+      "url": "https://developers.cloudflare.com/workers-ai/",
+      "limits": "10,000 neurons/day free allocation; no card needed to start",
+      "expires": "No expiry date — ongoing free tier (provider can change terms)",
+      "last_checked": "2026-12-15"
+    },
+    {
+      "card_required": true,
+      "category": "model_api",
+      "keywords": [
+        "nebius",
+        "token factory",
+        "llama",
+        "qwen",
+        "openai compatible"
+      ],
+      "name": "Nebius Token Factory",
+      "permanent": false,
+      "summary": "OpenAI-compatible inference API for open models (Llama, Qwen, Kimi, GLM and more). Billing account required; check current promo terms before assuming a free tier.",
+      "url": "https://tokenfactory.nebius.com",
+      "limits": "Per-token billing after any promo credit; no standing free tier confirmed",
+      "expires": "Promo-dependent; no published expiry — check current terms",
+      "last_checked": "2026-12-15"
+    },
+    {
+      "card_required": false,
+      "category": "gpu",
+      "keywords": [
+        "kaggle",
+        "t4",
+        "notebook",
+        "training"
+      ],
+      "name": "Kaggle Notebooks GPU",
+      "permanent": true,
+      "summary": "Free weekly GPU quota (T4/P100 class) in Kaggle notebooks for registered users.",
+      "url": "https://www.kaggle.com",
+      "limits": "About 30 GPU-hours/week (T4/P100 class); session length limits apply",
+      "expires": "No expiry date — ongoing free quota (provider can change terms)",
+      "last_checked": "2026-12-15"
+    },
+    {
+      "card_required": false,
+      "category": "gpu",
+      "keywords": [
+        "colab",
+        "google",
+        "notebook",
+        "t4"
+      ],
+      "name": "Google Colab free tier",
+      "permanent": true,
+      "summary": "Free notebook runtime with a basic GPU when available; availability and session length vary.",
+      "url": "https://colab.research.google.com",
+      "limits": "Free GPU when available; GPU type and session length vary, no guaranteed quota",
+      "expires": "No expiry date — ongoing free tier (provider can change terms)",
+      "last_checked": "2026-12-15"
+    },
+    {
+      "card_required": true,
+      "category": "server",
+      "keywords": [
+        "oracle",
+        "arm",
+        "vps",
+        "always free",
+        "ampere"
+      ],
+      "name": "Oracle Cloud Always Free",
+      "permanent": true,
+      "summary": "Always-free ARM compute instances and other free-tier resources. Home region is fixed at signup, so choose it carefully.",
+      "url": "https://www.oracle.com/cloud/free/",
+      "limits": "Always Free ARM up to 4 OCPU / 24 GB RAM total, home region only; card required at signup",
+      "expires": "No expiry date — Always Free tier (provider can change terms)",
+      "last_checked": "2026-12-15"
+    },
+    {
+      "card_required": true,
+      "category": "server",
+      "keywords": [
+        "google cloud",
+        "gcp",
+        "e2-micro",
+        "vps"
+      ],
+      "name": "Google Cloud free tier",
+      "permanent": true,
+      "summary": "Small always-free e2-micro instance in selected US regions plus other free-tier quotas; billing account required.",
+      "url": "https://cloud.google.com/free",
+      "limits": "1 e2-micro instance in selected US regions plus free-tier quotas; billing account required",
+      "expires": "No expiry date for Always Free quotas; trial credit (if offered) is time-limited",
+      "last_checked": "2026-12-15"
+    },
+    {
+      "card_required": false,
+      "category": "games",
+      "keywords": [
+        "epic",
+        "free games",
+        "weekly"
+      ],
+      "name": "Epic Games free games",
+      "permanent": true,
+      "summary": "Epic Games Store gives away one or more PC games every week; claim during the window to keep them.",
+      "url": "https://store.epicgames.com/en-US/free-games",
+      "limits": "One or more PC games per week; claim within the weekly window to keep them permanently",
+      "expires": "Each giveaway runs about a week; the weekly program is ongoing",
+      "last_checked": "2026-12-15"
+    },
+    {
+      "card_required": false,
+      "category": "model_api",
+      "keywords": [
+        "copilot",
+        "github",
+        "coding assistant",
+        "autocomplete"
+      ],
+      "name": "GitHub Copilot free plan",
+      "permanent": true,
+      "summary": "Free Copilot tier with monthly code completions and chat for individual developers.",
+      "url": "https://github.com/features/copilot",
+      "limits": "Monthly code-completion and chat allowance for individual developers",
+      "expires": "No expiry date — ongoing free plan (provider can change terms)",
+      "last_checked": "2026-12-15"
+    }
+  ],
+  "updated": "2026-12-15"
+}
